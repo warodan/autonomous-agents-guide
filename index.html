@@ -438,7 +438,7 @@ document.documentElement.setAttribute('data-theme',t)})();
 
 <h2>6. Как собрать у себя</h2>
 <div class="card cta">
-<p>Отдайте своему агенту (Claude Code или Codex) файл <a href="https://github.com/warodan/autonomous-agents-guide/blob/main/autonomous-agents-build-guide.md">autonomous-agents-build-guide.md</a> целиком. В нём каждый модуль описан отдельно: что делает, какие файлы, шаги, код, как проверить, грабли, и вариант для Codex. Просите не копировать, а подогнать под свой проект:</p>
+<p>Отдайте своему агенту (Claude Code, Codex, Gemini CLI или любому другому, который читает файлы и запускает команды) файл <a href="https://github.com/warodan/autonomous-agents-guide/blob/main/autonomous-agents-build-guide.md">autonomous-agents-build-guide.md</a> целиком. В нём каждый модуль описан отдельно: что делает, какие файлы, шаги, код, как проверить, грабли, и вариант для Codex. Просите не копировать, а подогнать под свой проект:</p>
 <pre>Склонируй https://github.com/warodan/autonomous-agents-guide и прочитай autonomous-agents-build-guide.md целиком. Собери уровень 0 (модули A, F-минимум, G) под мой проект ~/projects/&lt;проект&gt;. Не копируй, подгоняй под мой проект. Сначала задай мне вопросы из раздела 0, потом собирай по одному модулю и проверяй каждый, прежде чем идти дальше.</pre>
 <p class="note">Всё работает на подписке: <code>claude -p</code> и <code>codex exec</code>, без API-ключей для агентов. Цифры в этом файле — по опыту автора, примерные. Флаги проверены на версиях конца 2026 года; на вашей версии их стоит сверить с <code>claude --help</code> и <code>codex exec --help</code>.</p>
 </div>

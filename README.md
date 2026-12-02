@@ -8,7 +8,7 @@
 
 ## Как пользоваться
 
-Отдайте файл [`autonomous-agents-build-guide.md`](autonomous-agents-build-guide.md) своему Claude Code или Codex с этим промптом:
+Отдайте файл [`autonomous-agents-build-guide.md`](autonomous-agents-build-guide.md) своему агенту (Claude Code, Codex, Gemini CLI или любому другому, который читает файлы и запускает команды) с этим промптом:
 
 ```
 Склонируй https://github.com/warodan/autonomous-agents-guide и прочитай autonomous-agents-build-guide.md целиком. Собери уровень 0 (модули A, F-минимум, G) под мой проект ~/projects/<проект>. Не копируй, подгоняй под мой проект. Сначала задай мне вопросы из раздела 0, потом собирай по одному модулю и проверяй каждый, прежде чем идти дальше.
