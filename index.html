@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ночные агенты: как устроено</title>
+<style>
+:root{
+  --bg:#FAFAF7; --card:#FFFFFF; --ink:#1A1A1A; --muted:#5F5F66; --line:#E2E2E6;
+  --acc:#FF6B35; --accsoft:#FFF1EB; --you:#EEF3FF; --youline:#7A93D6;
+  --ok:#2E7D4F; --oksoft:#EAF5EE; --warn:#B3261E; --warnsoft:#FCEDEC; --code:#F1F1EE;
+  --link:#1F5FBF; --okline:#CFE6D7;
+  --d-box:#fff; --d-boxline:#BDBDC6; --d-m:#FFF1EB; --d-mline:#FF6B35; --d-h:#EEF3FF; --d-hline:#7A93D6;
+  --d-ink:#1A1A1A; --d-ink2:#3A3A42; --d-muted:#6A6A72; --d-arrow:#8A8A93; --d-w:#FCEDEC; --d-wline:#D9837D;
+  --d-wtext:#7A2A24; --d-ok:#EAF5EE; --d-okline:#6FAE86; --d-no:#F4F4F6; --d-noline:#B8B8C0; --d-sep:#CFCFD6;
+  color-scheme: light;
+}
+:root[data-theme=dark]{
+  --bg:#141416; --card:#1D1D21; --ink:#ECECEE; --muted:#A3A3AB; --line:#34343B;
+  --acc:#FF8A5C; --accsoft:#3A2419; --you:#1C2740; --youline:#7F9BE0;
+  --ok:#74D39C; --oksoft:#17271E; --okline:#2F5A40; --warn:#FF8A80; --warnsoft:#3A1C1A; --code:#2A2A30; --link:#8AB4F8;
+  --d-box:#26262C; --d-boxline:#55555F; --d-m:#3A2419; --d-mline:#FF8A5C; --d-h:#1C2740; --d-hline:#7F9BE0;
+  --d-ink:#ECECEE; --d-ink2:#C9C9D0; --d-muted:#9C9CA5; --d-arrow:#8E8E99; --d-w:#3A1C1A; --d-wline:#C0605A;
+  --d-wtext:#FFB4AB; --d-ok:#17271E; --d-okline:#4E9A6A; --d-no:#26262C; --d-noline:#55555F; --d-sep:#44444C;
+  color-scheme: dark;
+}
+.theme-btn{position:fixed;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 72px}
+h1{font-size:27px;line-height:1.2;margin:6px 0 8px}
+h2{font-size:21px;line-height:1.3;margin:40px 0 10px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:8px 0}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.idea{border-left:4px solid var(--acc)}
+.idea ol{margin:6px 0 0;padding-left:22px}
+.idea li{margin:4px 0}
+figure{margin:16px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px}
+figure svg{width:100%;height:auto;display:block;max-width:520px;margin:0 auto}
+figcaption{font-size:14px;color:var(--muted);padding:10px 6px 2px;line-height:1.45}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);padding:6px 6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
+.sw.m{background:var(--accsoft);border-color:var(--acc)}
+.sw.s{background:var(--d-box);border-color:var(--d-boxline)}
+.sw.h{background:var(--you);border-color:var(--youline)}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:var(--code);
+  padding:1px 5px;border-radius:5px;word-break:break-word}
+pre{background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;
+  font:14px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+dl.terms{margin:6px 0 0}
+dl.terms dt{font-weight:600;margin-top:10px}
+dl.terms dd{margin:2px 0 0 0;color:var(--ink)}
+.lvl{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:start}
+.lvl .n{width:46px;height:46px;border-radius:50%;background:var(--accsoft);border:2px solid var(--acc);
+  color:var(--acc);font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
+.lvl .meta{font-size:14px;color:var(--muted);margin-top:4px}
+.lvl .meta b{color:var(--ink);font-weight:600}
+.pit{display:grid;grid-template-columns:30px 1fr;gap:10px}
+.pit .n{font-weight:700;color:var(--warn);font-size:18px}
+.pit p{margin:2px 0}
+.fix{color:var(--ok)}
+.note{font-size:14px;color:var(--muted)}
+.cta{background:var(--oksoft);border:1px solid var(--okline)}
+a{color:var(--link)}
+@media (max-width:480px){
+  figure{margin:16px -10px;padding:8px 2px;border-radius:10px}
+}
+</style>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}
+if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t)})();
+</script>
+</head>
+<body>
+<button class="theme-btn" id="themeBtn" type="button" aria-label="Сменить тему"></button>
+<main>
+
+<h1>Ночные агенты: как устроено</h1>
+<p class="sub">Главный агент по расписанию, исполнители, которых он запускает и проверяет, и утренний отчёт. Схемы и порядок сборки. Читать 5-10 минут. Подробная инструкция для вашего агента лежит рядом: <a href="https://github.com/warodan/autonomous-agents-guide/blob/main/autonomous-agents-build-guide.md">autonomous-agents-build-guide.md</a>.</p>
+
+<div class="card idea">
+<h3>Идея в пяти строках</h3>
+<ol>
+<li><b>Почти всё здесь не нейросеть.</b> Таймер, проверки, перезапуск, слияние кода и отчёт делают обычные скрипты. Модель нужна только там, где надо подумать.</li>
+<li>Скрипт по таймеру запускает <code>claude -p</code> (или <code>codex exec</code>) и даёт ему .md-файл с шагами. Каждый шаг пишет результат в файл, поэтому перезапуск ничего не делает дважды.</li>
+<li>Днём рабочие агенты сами проект не правят: нашли ошибку или идею, записали её задачей в очередь.</li>
+<li>Ночью ведущий агент разбирает очередь, раздаёт задачи исполнителям, каждому в своей ветке. Проверяющий смотрит результат, а скрипт сливает код только при зелёных тестах.</li>
+<li>Утром приходит короткий отчёт: что сделано, что агент решил сам и где нужно твоё решение (с рекомендацией).</li>
+</ol>
+</div>
+
+<div class="card">
+<h3>Слова, которые встретятся</h3>
+<dl class="terms">
+<dt><code>claude -p</code> / <code>codex exec</code></dt>
+<dd>Claude Code или Codex без окна чата: получил задание, сделал, ответил, вышел. Так агента запускает скрипт.</dd>
+<dt>Бриф</dt>
+<dd>.md-файл с заданием на ночь: шаги, что можно трогать, что нельзя, как выглядит отчёт.</dd>
+<dt>Журнал и состояние (<code>log.md</code>, <code>state.md</code>)</dt>
+<dd>Файлы, в которые агент записывает сделанное. Это его память между запусками.</dd>
+<dt>Ведущий, исполнитель, проверяющий</dt>
+<dd>Ведущий делит работу и следит за ней, исполнитель пишет код, проверяющий ищет ошибки и видит только задачу и изменения.</dd>
+<dt>Ветка, рабочая копия (worktree)</dt>
+<dd>Отдельная копия проекта для одного исполнителя, чтобы они не мешали друг другу.</dd>
+<dt>Ворота слияния</dt>
+<dd>Скрипт, который прогоняет все тесты и только потом переносит код в основную ветку (<code>ff-only</code>: «только если ничего не надо склеивать»). Откат одной командой. Изменения в местах из твоего списка (оплата, вход, деплой) ночью не сливаются никогда: ждут тебя утром с рекомендацией.</dd>
+<dt>Хук-охранник</dt>
+<dd>Скрипт, который Claude Code вызывает перед каждой командой агента. Опасную команду он отклоняет и объясняет почему.</dd>
+</dl>
+</div>
+
+<h2>1. Вся система на одной схеме</h2>
+<figure>
+<svg viewBox="0 0 384 810" role="img" aria-label="Схема системы: днём ты общаешься с агентами через бота, агенты пишут задачи в очередь; ночью таймер, сторож, ведущий, исполнители, проверяющий, ворота слияния и утренний отчёт">
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--d-arrow)"/></marker>
+</defs>
+<style>
+.s{fill:var(--d-box);stroke:var(--d-boxline);stroke-width:1.5}
+.m{fill:var(--d-m);stroke:var(--d-mline);stroke-width:2}
+.h{fill:var(--d-h);stroke:var(--d-hline);stroke-width:1.5}
+.t{font:600 12.5px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-ink)}
+.u{font:11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-ink2)}
+.l{font:10.5px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-muted)}
+.band{font:700 11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-arrow);letter-spacing:1.5px}
+.ln{stroke:var(--d-arrow);stroke-width:1.5;fill:none}
+</style>
+<text class="band" x="10" y="16">ДНЁМ</text>
+<rect class="h" x="112" y="26" width="160" height="46" rx="10"/>
+<text class="t" x="192" y="45" text-anchor="middle">Ты</text>
+<text class="u" x="192" y="62" text-anchor="middle">телефон: голос, текст</text>
+<line class="ln" x1="192" y1="74" x2="192" y2="98" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<rect class="s" x="112" y="100" width="160" height="46" rx="10"/>
+<text class="t" x="192" y="119" text-anchor="middle">Бот в Telegram</text>
+<text class="u" x="192" y="136" text-anchor="middle">скрипт, не нейросеть</text>
+<line class="ln" x1="160" y1="148" x2="96" y2="178" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<line class="ln" x1="224" y1="148" x2="288" y2="178" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<rect class="m" x="10" y="180" width="150" height="64" rx="10"/>
+<text class="t" x="85" y="199" text-anchor="middle">Агент проекта</text>
+<text class="u" x="85" y="216" text-anchor="middle">claude -p в папке</text>
+<text class="u" x="85" y="231" text-anchor="middle">проекта, ход за ходом</text>
+<rect class="m" x="224" y="180" width="150" height="64" rx="10"/>
+<text class="t" x="299" y="199" text-anchor="middle">Главный агент</text>
+<text class="u" x="299" y="216" text-anchor="middle">видит все проекты,</text>
+<text class="u" x="299" y="231" text-anchor="middle">раздаёт задачи</text>
+<line class="ln" x1="222" y1="203" x2="163" y2="203" marker-end="url(#a1)"/>
+<text class="l" x="192" y="197" text-anchor="middle">задача</text>
+<line class="ln" x1="162" y1="226" x2="221" y2="226" marker-end="url(#a1)"/>
+<text class="l" x="192" y="240" text-anchor="middle">письмо</text>
+<rect class="s" x="107" y="282" width="170" height="48" rx="10"/>
+<text class="t" x="192" y="301" text-anchor="middle">Очередь задач</text>
+<text class="u" x="192" y="318" text-anchor="middle">файл; у каждой — судьба</text>
+<line class="ln" x1="85" y1="246" x2="135" y2="280" marker-end="url(#a1)"/>
+<text class="l" x="8" y="262">нашёл ошибку —</text>
+<text class="l" x="8" y="275">пишет задачу</text>
+<line class="ln" x1="299" y1="246" x2="250" y2="280" marker-end="url(#a1)"/>
+<text class="l" x="290" y="266">план</text>
+<text class="l" x="290" y="279">на ночь</text>
+<line x1="8" y1="352" x2="376" y2="352" style="stroke:var(--d-sep)" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text class="band" x="10" y="372">НОЧЬЮ</text>
+<rect class="s" x="107" y="382" width="170" height="48" rx="10"/>
+<text class="t" x="192" y="401" text-anchor="middle">Таймер + скрипт</text>
+<text class="u" x="192" y="418" text-anchor="middle">ворота: лимит, стоп, диск</text>
+<line class="ln" x1="192" y1="430" x2="192" y2="450" marker-end="url(#a1)"/>
+<rect class="s" x="107" y="452" width="170" height="48" rx="10"/>
+<text class="t" x="192" y="471" text-anchor="middle">Сторож</text>
+<text class="u" x="192" y="488" text-anchor="middle">перезапускает ведущего</text>
+<line class="ln" x1="192" y1="500" x2="192" y2="520" marker-end="url(#a1)"/>
+<rect class="m" x="97" y="522" width="190" height="52" rx="10"/>
+<text class="t" x="192" y="543" text-anchor="middle">Ведущий (Opus)</text>
+<text class="u" x="192" y="561" text-anchor="middle">делит задачи на группы</text>
+<path class="ln" d="M107,306 H40 V548 H95" marker-end="url(#a1)"/>
+<text class="l" transform="translate(34,450) rotate(-90)" text-anchor="middle">задачи из очереди</text>
+<line class="ln" x1="160" y1="576" x2="70" y2="602" marker-end="url(#a1)"/>
+<line class="ln" x1="192" y1="576" x2="192" y2="602" marker-end="url(#a1)"/>
+<line class="ln" x1="224" y1="576" x2="314" y2="602" marker-end="url(#a1)"/>
+<rect class="m" x="10" y="604" width="116" height="50" rx="10"/>
+<text class="t" x="68" y="624" text-anchor="middle">Исполнитель</text>
+<text class="u" x="68" y="641" text-anchor="middle">Codex · ветка 1</text>
+<rect class="m" x="134" y="604" width="116" height="50" rx="10"/>
+<text class="t" x="192" y="624" text-anchor="middle">Исполнитель</text>
+<text class="u" x="192" y="641" text-anchor="middle">Codex · ветка 2</text>
+<rect class="m" x="258" y="604" width="116" height="50" rx="10"/>
+<text class="t" x="316" y="624" text-anchor="middle">Исполнитель</text>
+<text class="u" x="316" y="641" text-anchor="middle">Codex · ветка 3</text>
+<line class="ln" x1="150" y1="656" x2="110" y2="682" marker-end="url(#a1)"/>
+<rect class="m" x="10" y="684" width="170" height="48" rx="10"/>
+<text class="t" x="95" y="703" text-anchor="middle">Проверяющий</text>
+<text class="u" x="95" y="720" text-anchor="middle">видит задачу и дифф</text>
+<line class="ln" x1="182" y1="708" x2="202" y2="708" marker-end="url(#a1)"/>
+<rect class="s" x="204" y="684" width="170" height="48" rx="10"/>
+<text class="t" x="289" y="703" text-anchor="middle">Ворота слияния</text>
+<text class="u" x="289" y="720" text-anchor="middle">все тесты → ff-only</text>
+<line class="ln" x1="280" y1="734" x2="245" y2="756" marker-end="url(#a1)"/>
+<rect class="s" x="107" y="758" width="170" height="46" rx="10"/>
+<text class="t" x="192" y="777" text-anchor="middle">Утренний отчёт</text>
+<text class="u" x="192" y="794" text-anchor="middle">сделано · нужно тебе</text>
+<path class="ln" d="M279,781 H380 V49 H274" marker-end="url(#a1)"/>
+</svg>
+<div class="legend"><span><i class="sw m"></i>нейросеть</span><span><i class="sw s"></i>обычный скрипт</span><span><i class="sw h"></i>ты</span></div>
+<figcaption>Каждый оранжевый блок запускает скрипт, отдавая ему .md-файл с заданием; стрелки между блоками, проверки и запись результатов — обычный код. Бот и главный агент нужны не всем: ночной контур (нижняя половина) работает и без них, отчёт можно просто открыть файлом.</figcaption>
+</figure>
+
+<h2>2. Одна ночь по шагам</h2>
+<figure>
+<svg viewBox="0 0 384 604" role="img" aria-label="Одна ночь по шагам: таймер, ворота, разбор очереди, сторож запускает ведущего, волна исполнителей, проверка, слияние, журнал и перезапуск, отчёт">
+<defs>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--d-arrow)"/></marker>
+</defs>
+<style>
+.s2{fill:var(--d-box);stroke:var(--d-boxline);stroke-width:1.5}
+.m2{fill:var(--d-m);stroke:var(--d-mline);stroke-width:2}
+.w2{fill:var(--d-w);stroke:var(--d-wline);stroke-width:1.3}
+.t2{font:600 12px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-ink)}
+.u2{font:11.5px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-ink2)}
+.l2{font:10.5px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-wtext)}
+.g2{font:10.5px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-muted)}
+.ln2{stroke:var(--d-arrow);stroke-width:1.5;fill:none}
+</style>
+<!-- step boxes: x=30 w=232 h=40, step 54 -->
+<rect class="s2" x="30" y="8" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="32">1 · 03:00 таймер будит скрипт</text>
+<line class="ln2" x1="146" y1="48" x2="146" y2="60" marker-end="url(#a2)"/>
+<rect class="s2" x="30" y="62" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="79">2 · Ворота в коде:</text>
+<text class="u2" x="42" y="95">стоп-файл? лимит &lt; 80 %? диск?</text>
+<line class="ln2" x1="262" y1="82" x2="274" y2="82" marker-end="url(#a2)"/>
+<rect class="w2" x="276" y="62" width="104" height="40" rx="8"/>
+<text class="l2" x="284" y="79">нет → пропуск,</text>
+<text class="l2" x="284" y="94">причина в отчёт</text>
+<line class="ln2" x1="146" y1="102" x2="146" y2="114" marker-end="url(#a2)"/>
+<rect class="s2" x="30" y="116" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="133">3 · Скрипт разбирает очередь:</text>
+<text class="u2" x="42" y="149">что срочно, малая или большая ночь</text>
+<line class="ln2" x1="146" y1="156" x2="146" y2="168" marker-end="url(#a2)"/>
+<rect class="s2" x="30" y="170" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="187">4 · Сторож запускает ведущего:</text>
+<text class="u2" x="42" y="203">claude -p + бриф + журнал</text>
+<line class="ln2" x1="146" y1="210" x2="146" y2="222" marker-end="url(#a2)"/>
+<rect class="m2" x="30" y="224" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="241">5 · Ведущий читает журнал,</text>
+<text class="u2" x="42" y="257">делит задачи на группы</text>
+<line class="ln2" x1="146" y1="264" x2="146" y2="276" marker-end="url(#a2)"/>
+<rect class="m2" x="30" y="278" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="295">6 · Волна исполнителей:</text>
+<text class="u2" x="42" y="311">у каждого своя ветка и копия</text>
+<line class="ln2" x1="146" y1="318" x2="146" y2="330" marker-end="url(#a2)"/>
+<rect class="m2" x="30" y="332" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="349">7 · Проверяющий: задача + дифф</text>
+<text class="u2" x="42" y="365">правки — не больше двух кругов</text>
+<line class="ln2" x1="262" y1="352" x2="274" y2="352" marker-end="url(#a2)"/>
+<rect class="w2" x="276" y="332" width="104" height="40" rx="8"/>
+<text class="l2" x="284" y="349">то же замечание</text>
+<text class="l2" x="284" y="364">→ группу откатить</text>
+<line class="ln2" x1="146" y1="372" x2="146" y2="384" marker-end="url(#a2)"/>
+<rect class="s2" x="30" y="386" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="403">8 · Ворота слияния: все тесты,</text>
+<text class="u2" x="42" y="419">ff-only, запись «было → стало»</text>
+<line class="ln2" x1="262" y1="406" x2="274" y2="406" marker-end="url(#a2)"/>
+<rect class="w2" x="276" y="386" width="104" height="40" rx="8"/>
+<text class="l2" x="284" y="403">красное → патч</text>
+<text class="l2" x="284" y="418">в сторону</text>
+<line class="ln2" x1="146" y1="426" x2="146" y2="438" marker-end="url(#a2)"/>
+<rect class="m2" x="30" y="440" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="457">9 · Ведущий пишет журнал;</text>
+<text class="u2" x="42" y="473">работа не вся → строка CONTINUE</text>
+<path class="ln2" d="M30,460 H14 V190 H28" marker-end="url(#a2)"/>
+<text class="g2" transform="translate(9,325) rotate(-90)" text-anchor="middle">сторож: чистый перезапуск</text>
+<line class="ln2" x1="146" y1="480" x2="146" y2="492" marker-end="url(#a2)"/>
+<rect class="m2" x="30" y="494" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="511">10 · report.md, затем</text>
+<text class="u2" x="42" y="527">последняя строка NIGHT DONE</text>
+<line class="ln2" x1="146" y1="534" x2="146" y2="546" marker-end="url(#a2)"/>
+<rect class="s2" x="30" y="548" width="232" height="40" rx="8"/>
+<text class="t2" x="42" y="572">11 · Утро: отчёт в Telegram</text>
+</svg>
+<div class="legend"><span><i class="sw m"></i>нейросеть</span><span><i class="sw s"></i>скрипт</span><span><i class="sw" style="background:var(--d-w);border-color:var(--d-wline)"></i>запасной выход</span></div>
+<figcaption>Шаг 9 — это «перерождение»: ведущий не тянет один длинный разговор, а записывает журнал и заканчивает запуск. Сторож видит, что строки NIGHT DONE ещё нет, и запускает его заново с чистой головой. По опыту автора, большая ночь — около 8 часов и 4 перезапуска ведущего.</figcaption>
+</figure>
+
+<h2>3. Как задача рождается и умирает</h2>
+<figure>
+<svg viewBox="0 0 384 544" role="img" aria-label="Жизнь задачи: голос, ошибка агента или письмо попадают в очередь, ночью ведущий решает судьбу, утром отчёт, твой ответ возвращается в очередь">
+<defs>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--d-arrow)"/></marker>
+</defs>
+<style>
+.s3{fill:var(--d-box);stroke:var(--d-boxline);stroke-width:1.5}
+.m3{fill:var(--d-m);stroke:var(--d-mline);stroke-width:2}
+.h3{fill:var(--d-h);stroke:var(--d-hline);stroke-width:1.5}
+.ok3{fill:var(--d-ok);stroke:var(--d-okline);stroke-width:1.4}
+.no3{fill:var(--d-no);stroke:var(--d-noline);stroke-width:1.4}
+.q3{fill:var(--d-h);stroke:var(--d-hline);stroke-width:1.4}
+.r3{fill:var(--d-w);stroke:var(--d-wline);stroke-width:1.4}
+.t3{font:600 12px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-ink)}
+.u3{font:11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-ink2)}
+.g3{font:10.5px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--d-muted)}
+.ln3{stroke:var(--d-arrow);stroke-width:1.5;fill:none}
+</style>
+<rect class="h3" x="4" y="8" width="118" height="44" rx="9"/>
+<text class="t3" x="63" y="27" text-anchor="middle">Твой голос</text>
+<text class="u3" x="63" y="43" text-anchor="middle">«почини ночью»</text>
+<rect class="m3" x="133" y="8" width="118" height="44" rx="9"/>
+<text class="t3" x="192" y="27" text-anchor="middle">Ошибка</text>
+<text class="u3" x="192" y="43" text-anchor="middle">рабочего агента</text>
+<rect class="m3" x="262" y="8" width="118" height="44" rx="9"/>
+<text class="t3" x="321" y="27" text-anchor="middle">Письмо</text>
+<text class="u3" x="321" y="43" text-anchor="middle">агента проекта</text>
+<line class="ln3" x1="63" y1="54" x2="130" y2="88" marker-end="url(#a3)"/>
+<line class="ln3" x1="192" y1="54" x2="192" y2="88" marker-end="url(#a3)"/>
+<line class="ln3" x1="321" y1="54" x2="254" y2="88" marker-end="url(#a3)"/>
+<rect class="s3" x="92" y="90" width="200" height="46" rx="9"/>
+<text class="t3" x="192" y="109" text-anchor="middle">Запись в очереди</text>
+<text class="u3" x="192" y="126" text-anchor="middle">ключ · откуда · текст · срочно?</text>
+<line class="ln3" x1="192" y1="136" x2="192" y2="160" marker-end="url(#a3)"/>
+<rect class="m3" x="92" y="162" width="200" height="46" rx="9"/>
+<text class="t3" x="192" y="181" text-anchor="middle">Ночью ведущий решает</text>
+<text class="u3" x="192" y="198" text-anchor="middle">судьбу каждой записи</text>
+<path class="ln3" d="M192,208 V222 H26 V375"/>
+<line class="ln3" x1="26" y1="257" x2="44" y2="257" marker-end="url(#a3)"/>
+<line class="ln3" x1="26" y1="297" x2="44" y2="297" marker-end="url(#a3)"/>
+<line class="ln3" x1="26" y1="337" x2="44" y2="337" marker-end="url(#a3)"/>
+<line class="ln3" x1="26" y1="375" x2="44" y2="375" marker-end="url(#a3)"/>
+<rect class="ok3" x="46" y="240" width="300" height="34" rx="8"/>
+<text class="t3" x="58" y="262">✓ Применено</text><text class="u3" x="160" y="262">коммит в основной ветке</text>
+<rect class="no3" x="46" y="280" width="300" height="34" rx="8"/>
+<text class="t3" x="58" y="302">✗ Отклонено</text><text class="u3" x="160" y="302">с причиной одной строкой</text>
+<rect class="q3" x="46" y="320" width="300" height="34" rx="8"/>
+<text class="t3" x="58" y="342">⏸ Ждёт тебя</text><text class="u3" x="160" y="342">вопрос + рекомендация</text>
+<rect class="r3" x="46" y="358" width="300" height="34" rx="8"/>
+<text class="t3" x="58" y="380">↺ Не вышло</text><text class="u3" x="160" y="380">патч сохранён, задача открыта</text>
+<line class="ln3" x1="196" y1="394" x2="196" y2="414" marker-end="url(#a3)"/>
+<rect class="s3" x="72" y="416" width="240" height="46" rx="9"/>
+<text class="t3" x="192" y="435" text-anchor="middle">Утренний отчёт</text>
+<text class="u3" x="192" y="452" text-anchor="middle">«решил сам» · «❓ нужно тебе»</text>
+<line class="ln3" x1="192" y1="462" x2="192" y2="482" marker-end="url(#a3)"/>
+<rect class="h3" x="72" y="484" width="240" height="46" rx="9"/>
+<text class="t3" x="192" y="503" text-anchor="middle">Твой ответ: да / нет / свой</text>
+<text class="u3" x="192" y="520" text-anchor="middle">молчание = рекомендация</text>
+<path class="ln3" d="M312,507 H358 V113 H294" marker-end="url(#a3)"/>
+<text class="g3" transform="translate(364,310) rotate(90)" text-anchor="middle">в очередь, следующей ночью</text>
+</svg>
+<div class="legend"><span><i class="sw m"></i>нейросеть</span><span><i class="sw s"></i>файл или скрипт</span><span><i class="sw h"></i>ты</span></div>
+<figcaption>Главное правило: <b>у каждой записи есть судьба</b>, и записана она в том же файле. Ничего не теряется и не делается дважды. Вопросы к тебе ночью не задаются: развилку агент решает по своей рекомендации и пишет её в отчёт, спрашивает только про продукт (что делать, что важнее), не про команды.</figcaption>
+</figure>
+
+<h2>4. Что брать первым</h2>
+<p>Это лестница: начинают всегда с первого уровня, на следующий поднимаются, когда упёрлись. Каждый уровень работает сам по себе. Совет автора: сначала побудь ведущим сам, руками, потом заменяй себя уровень за уровнем.</p>
+
+<div class="card lvl"><div class="n">0</div><div>
+<h3>Ночной бриф по таймеру</h3>
+<p>Один .md-файл с шагами, таймер в 03:00 запускает <code>claude -p</code>. Каждый шаг пишет свой файл и строку в <code>state.md</code>, поэтому перезапуск продолжает с места остановки. Утром файл <code>report.md</code>.</p>
+<p class="meta"><b>Получаешь:</b> агент работает, пока ты спишь, и отчитывается. <b>Усилия:</b> вечер. <b>Модули:</b> A, минимум F, G.</p>
+</div></div>
+
+<div class="card lvl"><div class="n">1</div><div>
+<h3>Сторож и перерождение</h3>
+<p>Скрипт держит агента живым до строки NIGHT DONE в журнале: агент сделал часть работы, записал журнал и вышел, сторож запустил его заново с чистой головой. Сам агент не чувствует, что его окно заполняется, поэтому выходит по плану, после каждой части. Зависший процесс убивается.</p>
+<p class="meta"><b>Получаешь:</b> прогоны на часы, а не на одно окно. <b>Усилия:</b> вечер. <b>Модуль:</b> B.</p>
+</div></div>
+
+<div class="card lvl"><div class="n">2</div><div>
+<h3>Защита, лимиты, отчёт в Telegram</h3>
+<p>Стоп-файл, порог лимитов подписки, хук-охранник против опасных команд, отдельный пользователь Linux для агентов, бэкап с проверенным восстановлением. Отчёт приходит сообщением.</p>
+<p class="meta"><b>Получаешь:</b> можно спать спокойно. <b>Усилия:</b> 1-2 дня. <b>Модули:</b> F, I, G.</p>
+</div></div>
+
+<div class="card lvl"><div class="n">3</div><div>
+<h3>Очередь задач</h3>
+<p>Рабочие агенты и ты кидаете задачи в общий файл, ночь их разбирает, у каждой записи судьба. Ошибка повторилась второй раз — становится правилом: одна правка — гипотеза, правило — после повтора.</p>
+<p class="meta"><b>Получаешь:</b> система учится на своих ошибках. <b>Усилия:</b> 1-2 вечера. <b>Модуль:</b> C.</p>
+</div></div>
+
+<div class="card lvl"><div class="n">4</div><div>
+<h3>Ведущий, исполнители, проверка, слияние</h3>
+<p>Ведущий делит задачи на группы, исполнители (Codex или субагенты Claude) пишут код каждый в своей ветке, проверяющий видит только задачу и изменения, скрипт сливает при зелёных тестах и умеет откатить одним шагом.</p>
+<p class="meta"><b>Получаешь:</b> ночью параллельно делается работа на несколько часов. <b>Усилия:</b> неделя сборки и потом недели отладки на живых прогонах. <b>Модули:</b> D, E.</p>
+</div></div>
+
+<div class="card lvl"><div class="n">5</div><div>
+<h3>Бот в Telegram как пульт</h3>
+<p>Пишешь или говоришь голосом, бот запускает <code>claude -p</code> в папке проекта и продолжает ту же сессию. Тема в чате = отдельный разговор. Этот уровень независим: его можно собрать сразу после нулевого.</p>
+<p class="meta"><b>Получаешь:</b> управление проектами с телефона. <b>Усилия:</b> простой бот — день; надёжный — недели (у автора больше тридцати граблей только на боте). <b>Модуль:</b> H.</p>
+</div></div>
+
+<div class="card lvl"><div class="n">6</div><div>
+<h3>Главный агент над проектами</h3>
+<p>Один агент видит все проекты. Перед задачей в чужой проект сначала советуется с агентом этого проекта: тот глубже в контексте. Агенты проектов пишут ему «письма», срочные он берёт сразу, остальные разбирает ночью.</p>
+<p class="meta"><b>Получаешь:</b> один вход ко всем проектам. <b>Усилия:</b> недели. <b>Модуль:</b> J.</p>
+</div></div>
+
+<p class="note">По опыту автора, вся обвязка заняла около двух месяцев: «по пути вылезает много мелких проблем». Проект с бизнес-логикой поверх неё — около полугода.</p>
+
+<h2>5. Семь граблей простыми словами</h2>
+
+<div class="card pit"><div class="n">1</div><div>
+<p><b>Фоновые помощники молча умирают через 10 минут.</b> У <code>claude -p</code> есть свой потолок ожидания фоновой работы. Код выхода «всё хорошо», ошибка видна только в служебном выводе.</p>
+<p class="fix">Что делать: в каждом запуске переменная <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code>, а важное агент пишет в файл до запуска помощника.</p>
+</div></div>
+
+<div class="card pit"><div class="n">2</div><div>
+<p><b>Платишь по API, думая, что работаешь на подписке.</b> Если в окружении лежит <code>ANTHROPIC_API_KEY</code>, ночной агент спишет деньги с ключа.</p>
+<p class="fix">Что делать: скрипт запуска вычищает эту переменную и её родственников перед каждым запуском.</p>
+</div></div>
+
+<div class="card pit"><div class="n">3</div><div>
+<p><b>«Тихая ночь»: прогон не стартовал, а ты не знаешь.</b> Лимит, ошибка в пути, просроченный вход в подписку.</p>
+<p class="fix">Что делать: любой отказ или пропуск оставляет файл-метку с причиной, а утром приходит сообщение. Никогда не молчать. И «не прочиталось» не путать с «ноль».</p>
+</div></div>
+
+<div class="card pit"><div class="n">4</div><div>
+<p><b>Агент сам себе судья.</b> Проверяющий, который видел рассуждения автора кода, подтверждает его же ошибки.</p>
+<p class="fix">Что делать: проверяющему даётся только текст задачи и дифф. А решают тесты, а не слова модели: «готово» без доказательства не засчитывается.</p>
+</div></div>
+
+<div class="card pit"><div class="n">5</div><div>
+<p><b>Codex сжигает недельный лимит за вечер.</b> По опыту автора: одна сессия, продолженная четыре раза, съела больше половины недели; несколько часов на максимальном усилии — всю неделю.</p>
+<p class="fix">Что делать: каждый круг правок — новая сессия, усилие не выше <code>high</code>, не больше двух кругов («третий значит, что задание написано плохо»).</p>
+</div></div>
+
+<div class="card pit"><div class="n">6</div><div>
+<p><b>Диск забивается.</b> Рабочие копии веток, временные файлы, логи сессий. У автора две ночи оставили 70 ГБ мусора, и диск кончился.</p>
+<p class="fix">Что делать: уборщик после каждого прогона и порог свободного места, ниже которого ночь не стартует.</p>
+</div></div>
+
+<div class="card pit"><div class="n">7</div><div>
+<p><b>Вопросы, на которые ты всё равно нажмёшь «да».</b> Агент спрашивает разрешение на команду, ты её не читаешь — защиты ноль.</p>
+<p class="fix">Что делать: опасное запрещается кодом (хук-охранник, отдельный пользователь без sudo, проверенный бэкап), а тебя спрашивают только о продукте, простыми словами и с рекомендацией. Считай, сколько раз в день тебя дёрнули, и своди к нулю.</p>
+</div></div>
+
+<h2>6. Как собрать у себя</h2>
+<div class="card cta">
+<p>Отдайте своему агенту (Claude Code или Codex) файл <a href="https://github.com/warodan/autonomous-agents-guide/blob/main/autonomous-agents-build-guide.md">autonomous-agents-build-guide.md</a> целиком. В нём каждый модуль описан отдельно: что делает, какие файлы, шаги, код, как проверить, грабли, и вариант для Codex. Просите не копировать, а подогнать под свой проект:</p>
+<pre>Склонируй https://github.com/warodan/autonomous-agents-guide и прочитай autonomous-agents-build-guide.md целиком. Собери уровень 0 (модули A, F-минимум, G) под мой проект ~/projects/&lt;проект&gt;. Не копируй, подгоняй под мой проект. Сначала задай мне вопросы из раздела 0, потом собирай по одному модулю и проверяй каждый, прежде чем идти дальше.</pre>
+<p class="note">Всё работает на подписке: <code>claude -p</code> и <code>codex exec</code>, без API-ключей для агентов. Цифры в этом файле — по опыту автора, примерные. Флаги проверены на версиях конца 2026 года; на вашей версии их стоит сверить с <code>claude --help</code> и <code>codex exec --help</code>.</p>
+</div>
+
+</main>
+<script>
+(function(){var b=document.getElementById('themeBtn'),r=document.documentElement;
+function show(){var d=r.getAttribute('data-theme')==='dark';b.textContent=d?'☀':'☾';b.title=d?'Светлая тема':'Ночная тема'}
+b.onclick=function(){var t=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',t);
+try{localStorage.setItem('theme',t)}catch(e){}show()};show()})();
+</script>
+</body>
+</html>
